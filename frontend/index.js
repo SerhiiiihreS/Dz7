@@ -1,11 +1,24 @@
 const web3 = new Web3(window.ethereum);
 
-const contractAddress = "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9"; 
+const contractAddress = "0x5FbDB2315678afecb367f032d93F642f64180aa3"; 
 
 const contractAbi = [
      {
       "inputs": [],
-      "name": "Count",
+      "name": "CountDecrement",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "CountIncrement",
       "outputs": [
         {
           "internalType": "uint256",
@@ -51,6 +64,71 @@ const contract = new web3.eth.Contract(contractAbi, contractAddress);
     connectButton.addEventListener("click", connectWallet);
   });
 
+    document.addEventListener("DOMContentLoaded", async () => {
+    const incrementButton = document.getElementById("incrementButton");
+    incrementButton.addEventListener("click", incrementCount);
+  });
+
+    document.addEventListener("DOMContentLoaded", async () => {
+    const decrementButton = document.getElementById("decrementButton");
+    decrementButton.addEventListener("click", decrementCount);  
+  });
+
+  document.addEventListener("DOMContentLoaded", async () => { 
+    const setCountButton = document.getElementById("setCountButton");
+    setCountButton.addEventListener("click", setCount);  
+  });
+
+
+  async function incrementCount() {
+    if (window.ethereum ) {
+        const accounts = await getAccounts();
+        console.log(accounts);
+        drawAccountInfo(accounts[0]);
+        await contract.methods.CountIncrement().send({from: accounts[0]})
+        alert("New contract count value: " + await contract.methods.getCount().call());
+    }
+    else {
+        console.log("Please install MetaMask!");
+    }
+  }
+  async function decrementCount() {
+    if (window.ethereum ) {
+        const accounts = await getAccounts(); 
+        console.log(accounts);
+        drawAccountInfo(accounts[0]);
+        await contract.methods.CountDecrement().send({from: accounts[0]})
+        alert("New contract count value: " + await contract.methods.getCount().call());
+    }
+    else {
+        console.log("Please install MetaMask!");
+    }
+  } 
+  async function setCount() {
+    if (window.ethereum ) {
+        const accounts = await getAccounts();
+        console.log(accounts);
+        drawAccountInfo(accounts[0]);
+        const countValue = document.getElementById("countInput").value;
+        await contract.methods.setCount(countValue).send({from: accounts[0]})
+        alert("New contract count value: " + await contract.methods.getCount().call());
+    }
+    else {
+        console.log("Please install MetaMask!");
+    }
+  }
+  async function getCount() {
+    if (window.ethereum ) {
+        const accounts = await getAccounts();
+        console.log(accounts);
+               drawAccountInfo(accounts[0]);
+        alert("Contract count value: " + await contract.methods.getCount().call());
+    }
+    else {
+        console.log("Please install MetaMask!");
+    }
+}   
+
 async function getAccounts() {
     const accounts = await window.ethereum.request({ 
       "method": "eth_requestAccounts",
@@ -66,11 +144,20 @@ async function getAccounts() {
     return accounts;
 }
 
+
 function drawAccountInfo(account) {
     const accountInfoLabel = document.getElementById("accountInfoLabel");
     accountInfoLabel.textContent = `Connected account: ${account}`;
     accountInfoLabel.style.color = "green";
 }
+
+function CountResult(count) {
+    const countResultLabel = document.getElementById("CountResult");
+    countResultLabel.textContent = `Count: ${count}`;
+}
+
+
+
 
 async function connectWallet() {
     if (window.ethereum ) {

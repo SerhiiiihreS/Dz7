@@ -5,10 +5,17 @@ pragma solidity >=0.8.2 <0.9.0;
 contract Counter {
     uint counter;
 
-    function Count()
+    function CountIncrement()
         public returns (uint)
     {
         counter++;
+        return counter;
+    }
+
+    function CountDecrement()
+        public returns (uint)
+    {
+        counter--;
         return counter;
     }
 
